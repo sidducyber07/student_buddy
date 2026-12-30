@@ -1,0 +1,15 @@
+{
+  "appId": "app.prepcard.student",
+  "appName": "PrepCard",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#312E81"
+    }
+  }
+}

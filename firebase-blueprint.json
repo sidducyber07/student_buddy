@@ -1,0 +1,313 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with strict owner-only PII isolation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["student", "academic_staff", "examination_staff", "super_admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "institution": { "type": "string", "maxLength": 160 },
+        "course": { "type": "string", "maxLength": 140 },
+        "termsAcceptedAt": { "type": "string", "format": "date-time" },
+        "streakDays": { "type": "number" },
+        "lastActiveDate": { "type": "string", "maxLength": 20 },
+        "revisedTopicIds": { "type": "array", "description": "Bounded list (<= 200) of revised topic labels/IDs." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "status", "createdAt", "updatedAt"]
+    },
+    "StaffRole": {
+      "title": "StaffRole",
+      "description": "Trusted role assignment and granular permissions managed exclusively by Super Administrators.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["academic_staff", "examination_staff", "super_admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "permissions": { "type": "array", "description": "Bounded list of StaffPermission strings." },
+        "assignedSubjects": { "type": "array" },
+        "invitedBy": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "permissions", "invitedBy", "createdAt", "updatedAt"]
+    },
+    "StaffInvitation": {
+      "title": "StaffInvitation",
+      "description": "Pending or revoked invitation issued by an authorized administrator to provision a staff account.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "role": { "type": "string", "enum": ["academic_staff", "examination_staff", "super_admin"] },
+        "permissions": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "revoked"] },
+        "invitedBy": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "permissions", "status", "invitedBy", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only administrative audit log recording privileged mutations.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "format": "email", "maxLength": 180 },
+        "actorRole": { "type": "string", "enum": ["student", "academic_staff", "examination_staff", "super_admin"] },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "actorRole", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "PlatformBoard": {
+      "title": "PlatformBoard",
+      "description": "Shared educational board and curriculum configuration managed by academic staff.",
+      "type": "object",
+      "properties": {
+        "country": { "type": "string", "maxLength": 100 },
+        "name": { "type": "string", "maxLength": 160 },
+        "course": { "type": "string", "maxLength": 140 },
+        "syllabusVersion": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["active", "draft", "archived"] },
+        "updatedBy": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["country", "name", "course", "syllabusVersion", "status", "updatedBy", "createdAt"]
+    },
+    "AcademicProfile": {
+      "title": "AcademicProfile",
+      "description": "Flexible academic hierarchy supporting any country, board, institution, course, and syllabus.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "country": { "type": "string", "maxLength": 100 },
+        "institution": { "type": "string", "maxLength": 160 },
+        "course": { "type": "string", "maxLength": 140 },
+        "academicLevel": { "type": "string", "maxLength": 80 },
+        "examType": { "type": "string", "maxLength": 100 },
+        "syllabusVersion": { "type": "string", "maxLength": 60 },
+        "targetExamDate": { "type": "string", "maxLength": 20 },
+        "defaultMaxMarks": { "type": "number" },
+        "defaultDurationMinutes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "country", "institution", "course", "academicLevel", "examType", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Subject record belonging to a user's academic hierarchy.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "code": { "type": "string", "maxLength": 40 },
+        "examDate": { "type": "string", "maxLength": 20 },
+        "maxMarks": { "type": "number" },
+        "durationMinutes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "code", "maxMarks", "durationMinutes", "createdAt", "updatedAt"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Syllabus unit/chapter with bounded topic list.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitNumber": { "type": "number" },
+        "title": { "type": "string", "maxLength": 180 },
+        "topics": { "type": "array", "description": "Bounded array (<= 40) of topic maps { id, title, completed, revisedAt }." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "subjectId", "unitNumber", "title", "topics", "createdAt", "updatedAt"]
+    },
+    "QuestionPaper": {
+      "title": "QuestionPaper",
+      "description": "Metadata for uploaded or referenced past examination paper (no large binary blobs).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "year": { "type": "number" },
+        "examType": { "type": "string", "maxLength": 80 },
+        "sourceType": { "type": "string", "enum": ["manual_upload", "configured_source", "demo_sample"] },
+        "sourceUrl": { "type": "string", "maxLength": 500 },
+        "retrievalDate": { "type": "string", "maxLength": 30 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileMimeType": { "type": "string", "maxLength": 80 },
+        "extractionStatus": { "type": "string", "enum": ["pending", "processing", "completed", "needs_review", "failed"] },
+        "questionCount": { "type": "number" },
+        "maxMarks": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "subjectId", "title", "year", "examType", "sourceType", "extractionStatus", "questionCount", "createdAt", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Verified extracted, official source, or AI-generated question with full provenance.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chapterId": { "type": "string", "maxLength": 128 },
+        "paperId": { "type": "string", "maxLength": 128 },
+        "topic": { "type": "string", "maxLength": 160 },
+        "text": { "type": "string", "maxLength": 2500 },
+        "questionType": { "type": "string", "enum": ["mcq", "multi_select", "true_false", "fill_blank", "match", "short_answer", "long_answer", "numerical", "case_based", "application", "coding"] },
+        "marks": { "type": "number" },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "year": { "type": "number" },
+        "options": { "type": "array" },
+        "answerKey": { "type": "string", "maxLength": 2500 },
+        "evaluationCriteria": { "type": "string", "maxLength": 1500 },
+        "explanation": { "type": "string", "maxLength": 2500 },
+        "provenance": { "type": "string", "enum": ["official_source", "verified_extracted", "ai_generated", "ai_modified_historical"] },
+        "confidence": { "type": "number" },
+        "verificationStatus": { "type": "string", "enum": ["verified", "needs_review", "unverified"] },
+        "bookmarked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "subjectId", "topic", "text", "questionType", "marks", "difficulty", "answerKey", "provenance", "verificationStatus", "bookmarked", "createdAt", "updatedAt"]
+    },
+    "ExamAttempt": {
+      "title": "ExamAttempt",
+      "description": "Completed or in-progress mock examination attempt summary.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "mode": { "type": "string", "enum": ["previous_paper", "syllabus", "hybrid", "targeted_practice"] },
+        "status": { "type": "string", "enum": ["in_progress", "submitted", "evaluated"] },
+        "totalMarks": { "type": "number" },
+        "obtainedMarks": { "type": "number" },
+        "percentage": { "type": "number" },
+        "durationMinutes": { "type": "number" },
+        "timeSpentSeconds": { "type": "number" },
+        "negativeMarking": { "type": "number" },
+        "questionCount": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "incorrectCount": { "type": "number" },
+        "unansweredCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "subjectId", "title", "mode", "status", "totalMarks", "obtainedMarks", "percentage", "durationMinutes", "timeSpentSeconds", "questionCount", "createdAt", "updatedAt"]
+    },
+    "AttemptEvaluation": {
+      "title": "AttemptEvaluation",
+      "description": "Per-question evaluation stored under an examination attempt.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "attemptId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questionId": { "type": "string", "maxLength": 128 },
+        "questionText": { "type": "string", "maxLength": 2500 },
+        "chapterId": { "type": "string", "maxLength": 128 },
+        "topic": { "type": "string", "maxLength": 160 },
+        "questionType": { "type": "string", "maxLength": 40 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "studentAnswer": { "type": "string", "maxLength": 4000 },
+        "referenceAnswer": { "type": "string", "maxLength": 2500 },
+        "maxMarks": { "type": "number" },
+        "obtainedMarks": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 1500 },
+        "missingConcepts": { "type": "array", "description": "Bounded list (<= 20) of missing concept strings." },
+        "suggestions": { "type": "array", "description": "Bounded list (<= 20) of actionable feedback strings." },
+        "gradingSource": { "type": "string", "enum": ["deterministic", "ai_estimated", "unanswered"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "attemptId", "questionText", "topic", "maxMarks", "obtainedMarks", "gradingSource", "createdAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User preferences for AI model selection and configurable preparedness weights.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "aiModel": { "type": "string", "enum": ["gemini-helium", "gemini-4-neon", "gemini-3.5-flash-lite"] },
+        "dailyGoalQuestions": { "type": "number" },
+        "targetScorePercent": { "type": "number" },
+        "weightSyllabus": { "type": "number" },
+        "weightAssessment": { "type": "number" },
+        "weightCoverage": { "type": "number" },
+        "weightConsistency": { "type": "number" },
+        "weightTimeManagement": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "aiModel", "dailyGoalQuestions", "weightSyllabus", "weightAssessment", "weightCoverage", "weightConsistency", "weightTimeManagement", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile isolated strictly to owner or authorized staff/admin."
+    },
+    "/staff_roles/{userId}": {
+      "schema": { "$ref": "#/entities/StaffRole" },
+      "description": "Trusted staff roles and granular permissions managed by Super Administrators."
+    },
+    "/staff_invitations/{inviteId}": {
+      "schema": { "$ref": "#/entities/StaffInvitation" },
+      "description": "Staff provisioning invitations managed by Super Administrators."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable append-only administrative audit trail."
+    },
+    "/platform_boards/{boardId}": {
+      "schema": { "$ref": "#/entities/PlatformBoard" },
+      "description": "Shared educational board and curriculum definitions."
+    },
+    "/users/{userId}/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/AcademicProfile" },
+      "description": "Academic hierarchy profiles owned by userId."
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Subjects under the user's academic hierarchy."
+    },
+    "/users/{userId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/Chapter" },
+      "description": "Syllabus chapters and bounded topics owned by userId."
+    },
+    "/users/{userId}/papers/{paperId}": {
+      "schema": { "$ref": "#/entities/QuestionPaper" },
+      "description": "Past question paper metadata owned by userId."
+    },
+    "/users/{userId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Verified extracted and AI-generated question bank entries owned by userId."
+    },
+    "/users/{userId}/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/ExamAttempt" },
+      "description": "Mock exam attempts owned by userId."
+    },
+    "/users/{userId}/attempts/{attemptId}/evaluations/{evalId}": {
+      "schema": { "$ref": "#/entities/AttemptEvaluation" },
+      "description": "Per-question evaluation details under an exam attempt."
+    },
+    "/users/{userId}/settings/{settingsId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "AI model and preparedness scoring preferences."
+    }
+  }
+}

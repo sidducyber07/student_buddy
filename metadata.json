@@ -1,0 +1,6 @@
+{
+  "name": "PrepCard",
+  "description": "AI Exam Intelligence & Student Preparedness Platform — analyze past papers, structure syllabi, generate validated mock exams, evaluate answers, and track exam readiness across web, mobile, and desktop.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

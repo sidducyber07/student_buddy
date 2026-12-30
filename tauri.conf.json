@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PrepCard",
+  "version": "1.0.0",
+  "identifier": "app.prepcard.desktop",
+  "build": {
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "PrepCard — AI Exam Intelligence",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 400,
+        "minHeight": 640
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["dmg", "app", "deb", "rpm", "appimage"]
+  }
+}
